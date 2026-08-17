@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>MiEv — Ficha de Treino</title>
+<meta name="description" content="Ficha de treino digital com cálculo de IMC e acompanhamento de evolução." />
+
+<!-- PWA -->
+<link rel="manifest" href="manifest.json" />
+<meta name="theme-color" content="#14181A" />
+<link rel="apple-touch-icon" href="icons/icon-192.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="IronTrack" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ======================= TELA: BOAS-VINDAS / SELEÇÃO ======================= -->
+<section id="screen-select" class="screen screen-select is-active">
+  <div class="grain"></div>
+
+  <header class="select-header">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 48 48" fill="none">
+        <rect x="6" y="21" width="4.5" height="6" rx="2" fill="currentColor"/>
+        <rect x="4" y="18" width="6" height="12" rx="2" fill="currentColor"/>
+        <rect x="37.5" y="21" width="4.5" height="6" rx="2" fill="currentColor"/>
+        <rect x="38" y="18" width="6" height="12" rx="2" fill="currentColor"/>
+        <rect x="10" y="22.5" width="28" height="3" rx="1.5" fill="currentColor"/>
+      </svg>
+      <span>MiEv<b>Fit</b></span>
+    </div>
+    <p class="eyebrow">Ficha de treino &amp; acompanhamento</p>
+  </header>
+
+  <div class="select-intro">
+    <h1>Quem está treinando<br>hoje?</h1>
+    <p>Selecione seu perfil para ver sua ficha, registrar peso e acompanhar seu IMC.</p>
+  </div>
+
+  <div class="profile-grid" id="profile-grid">
+    <!-- cards inseridos via JS -->
+  </div>
+
+  <button class="install-hint" id="install-btn" hidden>
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg>
+    Adicionar à tela inicial
+  </button>
+</section>
+
+<!-- ======================= TELA: DASHBOARD DO ALUNO ======================= -->
+<section id="screen-dashboard" class="screen screen-dashboard">
+  <div class="grain"></div>
+
+  <header class="dash-header">
+    <button class="btn-back" id="btn-back" aria-label="Voltar">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <div class="dash-id">
+      <img id="dash-photo" class="dash-photo" src="" alt="" />
+      <div>
+        <p class="dash-eyebrow" id="dash-goal">Objetivo</p>
+        <h2 id="dash-name">Nome</h2>
+      </div>
+    </div>
+    <span class="dash-plate" id="dash-plate">A</span>
+  </header>
+
+  <nav class="tabbar">
+    <button class="tab-btn is-active" data-tab="painel">Painel</button>
+    <button class="tab-btn" data-tab="treino">Ficha de Treino</button>
+    <button class="tab-btn" data-tab="evolucao">Evolução</button>
+  </nav>
+
+  <!-- ---- PAINEL: IMC + medidas ---- -->
+  <div class="tab-panel is-active" id="tab-painel">
+
+    <div class="card imc-card">
+      <div class="card-head">
+        <h3>Composição corporal</h3>
+        <span class="eyebrow">Atualize seus dados</span>
+      </div>
+
+      <form class="imc-form" id="imc-form">
+        <label class="field">
+          <span>Peso (kg)</span>
+          <input type="number" id="input-peso" inputmode="decimal" step="0.1" min="20" max="300" placeholder="Ex: 68.5" required />
+        </label>
+        <label class="field">
+          <span>Altura (m)</span>
+          <input type="number" id="input-altura" inputmode="decimal" step="0.01" min="1" max="2.5" placeholder="Ex: 1.70" required />
+        </label>
+        <button type="submit" class="btn-primary">Calcular IMC</button>
+      </form>
+
+      <div class="imc-result" id="imc-result" hidden>
+        <div class="gauge-wrap">
+          <svg viewBox="0 0 200 120" class="gauge">
+            <path d="M20 110 A80 80 0 0 1 180 110" class="gauge-track" />
+            <path d="M20 110 A80 80 0 0 1 180 110" class="gauge-fill" id="gauge-fill" />
+            <line x1="100" y1="110" x2="100" y2="40" class="gauge-needle" id="gauge-needle" />
+            <circle cx="100" cy="110" r="6" fill="var(--gold)" />
+          </svg>
+          <div class="gauge-value">
+            <span id="imc-number">--</span>
+            <small>IMC</small>
+          </div>
+        </div>
+        <div class="imc-meta">
+          <span class="badge" id="imc-badge">—</span>
+          <p id="imc-note">Preencha peso e altura para calcular.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card stats-card">
+      <div class="card-head">
+        <h3>Resumo</h3>
+      </div>
+      <div class="stats-row">
+        <div class="stat">
+          <span class="stat-label">Peso atual</span>
+          <span class="stat-value" id="stat-peso">-- kg</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Altura</span>
+          <span class="stat-value" id="stat-altura">-- m</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Registros</span>
+          <span class="stat-value" id="stat-registros">0</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ---- FICHA DE TREINO ---- -->
+  <div class="tab-panel" id="tab-treino">
+    <div class="split-tabbar" id="dia-tabbar"></div>
+
+    <div class="card treino-card">
+      <div class="card-head">
+        <h3 id="treino-titulo">Treino A</h3>
+        <span class="eyebrow" id="treino-foco">Foco</span>
+      </div>
+
+      <div class="exercicios-list" id="exercicios-list"></div>
+
+      <button class="btn-ghost" id="btn-add-exercicio">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>
+        Adicionar exercício
+      </button>
+    </div>
+  </div>
+
+  <!-- ---- EVOLUÇÃO ---- -->
+  <div class="tab-panel" id="tab-evolucao">
+    <div class="card">
+      <div class="card-head">
+        <h3>Histórico de peso</h3>
+        <span class="eyebrow" id="evolucao-variacao">—</span>
+      </div>
+      <div class="chart-wrap">
+        <svg viewBox="0 0 300 120" id="chart-svg" class="chart-svg" preserveAspectRatio="none"></svg>
+      </div>
+      <ul class="history-list" id="history-list"></ul>
+      <p class="empty-note" id="history-empty">Nenhum registro ainda. Calcule seu IMC no Painel para começar seu histórico.</p>
+    </div>
+  </div>
+
+</section>
+
+<script src="script.js"></script>
+</body>
+</html>
